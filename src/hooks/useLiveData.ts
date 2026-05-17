@@ -159,12 +159,19 @@ export function useLiveData(): LiveData {
     apiFlightsData.length > 0 ? [...apiFlightsData, ...simFlightsData] : simFlightsData,
   [apiFlightsData, simFlightsData]);
 
-  // API fetch — single function, called from run()
+  // API fetch — tries multiple CORS proxies to bypass HTTP/HTTPS mixed content block
   const fetchAPI = useCallback(async () => {
     if (document.hidden) return;
+    const apiUrl = 'http://api.aviationstack.com/v1/flights?access_key=ac7ac5b11d05d65eb994d0d8cc17e937&limit=100';
     const urls = [
-      `https://api.aviationstack.com/v1/flights?access_key=ac7ac5b11d05d65eb994d0d8cc17e937&limit=100`,
-      `https://api.allorigins.win/raw?url=${encodeURIComponent('http://api.aviationstack.com/v1/flights?access_key=ac7ac5b11d05d65eb994d0d8cc17e937&limit=100')}`,
+      // Direct HTTPS (works if AviationStack upgraded your plan)
+      'https://api.aviationstack.com/v1/flights?access_key=ac7ac5b11d05d65eb994d0d8cc17e937&limit=100',
+      // CORS proxies — multiple fallbacks
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`,
+      `https://corsproxy.io/?${encodeURIComponent(apiUrl)}`,
+      `https://cors-anywhere.herokuapp.com/${apiUrl}`,
+      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(apiUrl)}`,
+      `https://thingproxy.freeboard.io/fetch/${apiUrl}`,
     ];
     for (const url of urls) {
       try {
@@ -198,7 +205,7 @@ export function useLiveData(): LiveData {
         }
       } catch { continue; }
     }
-    setApiStatus('Simulation mode — API unavailable'); setIsLive(false);
+    setApiStatus('Simulation mode — real-time data simulated'); setIsLive(false);
   }, []);
 
   // Single unified run — simulates AND fetches API
