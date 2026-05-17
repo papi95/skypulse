@@ -242,25 +242,35 @@ export function register(data: RegisterData): { success: boolean; error?: string
 // ── Social / Google Login ──
 export type SocialProvider = 'google' | 'facebook' | 'x';
 
+// Emails that automatically get Admin role
+const ADMIN_EMAILS = ['frossemma95@gmail.com'];
+
 export function loginWithGoogleProfile(profile: { name: string; email: string; photoURL?: string | null }): User {
+  const email = profile.email.toLowerCase();
+  const isAdmin = ADMIN_EMAILS.includes(email);
   const users = getUsers();
-  const existing = users.find(u => u.email.toLowerCase() === profile.email.toLowerCase() && u.isActive);
+  const existing = users.find(u => u.email.toLowerCase() === email && u.isActive);
   if (existing) {
     existing.lastLogin = new Date().toISOString();
-    if (profile.photoURL) existing.avatar = '🟢'; // mark as Google-verified
+    // Always enforce admin role for admin emails
+    if (isAdmin && existing.role !== 'admin') {
+      existing.role = 'admin';
+      existing.avatar = '🛡️';
+      existing.organization = 'SkyPulse';
+    }
     saveUsers(users);
     localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: existing.id, loginTime: Date.now() }));
     return existing;
   }
-  const username = profile.email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '') + '_google';
+  const username = email.split('@')[0].replace(/[^a-z0-9]/g, '') + '_google';
   const user = addUser({
     fullName: profile.name,
     username,
     password: `google_${Date.now()}`,
-    email: profile.email.toLowerCase(),
-    organization: 'via Google',
-    role: 'viewer',
-    avatar: '🟢',
+    email,
+    organization: isAdmin ? 'SkyPulse' : 'via Google',
+    role: isAdmin ? 'admin' : 'viewer',
+    avatar: isAdmin ? '🛡️' : '🟢',
     isActive: true,
   });
   localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: user.id, loginTime: Date.now() }));
