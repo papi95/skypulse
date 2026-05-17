@@ -53,8 +53,14 @@ export default memo(function WorldMap({ selectedAirport, onAirportSelect, filter
         <p className="text-[11px] text-dark-400 mt-0.5">{activeFlights.length} in air • {filteredAirportCodes ? filteredAirportCodes.size : airports.length} airports</p>
       </div>
 
-      <svg viewBox="0 0 1000 500" className="w-full h-auto" style={{ minHeight: 260 }}>
-        <rect width="1000" height="500" fill="#060e1b" />
+      <svg viewBox="0 0 1000 500" className="w-full h-auto" style={{ minHeight: 280 }}>
+        <defs>
+          <radialGradient id="mapGlow" cx="50%" cy="45%" r="60%">
+            <stop offset="0%" stopColor="#0c1a30" />
+            <stop offset="100%" stopColor="#040810" />
+          </radialGradient>
+        </defs>
+        <rect width="1000" height="500" fill="url(#mapGlow)" />
         {/* Grid — static, no key regeneration */}
         <g stroke="#1e293b" strokeWidth="0.5" opacity="0.35">
           {[125,250,375,500,625,750,875].map(x => <line key={x} x1={x} y1="0" x2={x} y2="500" />)}
@@ -89,9 +95,11 @@ export default memo(function WorldMap({ selectedAirport, onAirportSelect, filter
           const ang = Math.atan2(dy,dx)*180/Math.PI;
           return (
             <g key={fl.id}>
-              <circle cx={px} cy={py} r="5" fill="#3b82f6" opacity="0.15" />
-              <g transform={`translate(${px},${py})rotate(${ang})`}><polygon points="-4,0 0,-2 4,0 0,2" fill="#60a5fa" /></g>
-              <text x={px+8} y={py-5} fill="#93c5fd" fontSize="6.5" fontFamily="Inter" fontWeight="600">{fl.flightNumber}</text>
+              <circle cx={px} cy={py} r="8" fill="#3b82f6" opacity="0.08" />
+              <circle cx={px} cy={py} r="4" fill="#3b82f6" opacity="0.2" />
+              <g transform={`translate(${px},${py})rotate(${ang})`}><polygon points="-5,0 0,-2.5 5,0 0,2.5" fill="#60a5fa" stroke="#93c5fd" strokeWidth="0.3" /></g>
+              <text x={px+9} y={py-6} fill="#93c5fd" fontSize="6" fontFamily="Inter" fontWeight="700">{fl.flightNumber}</text>
+              {fl.altitude && <text x={px+9} y={py+1} fill="#64748b" fontSize="4.5" fontFamily="Inter">FL{Math.round(fl.altitude/100)}</text>}
             </g>
           );
         })}
@@ -112,8 +120,10 @@ export default memo(function WorldMap({ selectedAirport, onAirportSelect, filter
               <text x={x} y={y-9} textAnchor="middle" fill={sel||hov ? '#fff' : '#94a3b8'} fontSize={sel||hov ? '8.5' : '7'} fontFamily="Inter" fontWeight={sel||hov ? '700' : '600'}>{ap.code}</text>
               {hov && !sel && (
                 <g>
-                  <rect x={x-45} y={y+8} width="90" height="22" rx="3" fill="#1e293b" opacity="0.95" stroke="#334155" strokeWidth="0.4" />
-                  <text x={x} y={y+20} textAnchor="middle" fill="#e2e8f0" fontSize="6.5" fontFamily="Inter">{ap.city} {ap.weather.icon} {ap.weather.temp}°C</text>
+                  <rect x={x-55} y={y+10} width="110" height="36" rx="4" fill="#0f172a" opacity="0.97" stroke="#334155" strokeWidth="0.5" />
+                  <text x={x} y={y+22} textAnchor="middle" fill="#ffffff" fontSize="7" fontFamily="Inter" fontWeight="600">{ap.city}</text>
+                  <text x={x} y={y+31} textAnchor="middle" fill="#94a3b8" fontSize="6" fontFamily="Inter">{ap.weather.icon} {ap.weather.temp}°C • 💨 {ap.weather.wind}kts</text>
+                  <text x={x} y={y+40} textAnchor="middle" fill={ap.congestion > 70 ? '#f59e0b' : '#22c55e'} fontSize="5.5" fontFamily="Inter" fontWeight="600">Congestion {ap.congestion}%</text>
                 </g>
               )}
             </g>

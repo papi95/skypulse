@@ -33,26 +33,30 @@ interface StatCardProps {
 
 function StatCard({ icon, label, value, suffix, change, changeType = 'neutral', color, bgColor }: StatCardProps) {
   return (
-    <div className="glass-card rounded-xl p-4 hover:border-dark-500/60 transition-all duration-300 group">
+    <div className="glass-card stat-card rounded-xl p-4 group cursor-default">
       <div className="flex items-start justify-between mb-3">
-        <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${bgColor}`}>
+        <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${bgColor} group-hover:scale-110 transition-transform`}>
           <div className={color}>{icon}</div>
         </div>
         {change && (
-          <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${
+          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${
             changeType === 'positive' ? 'bg-success/10 text-success' :
             changeType === 'negative' ? 'bg-danger/10 text-danger' :
-            'bg-dark-600/50 text-dark-400'
+            'bg-dark-700/40 text-dark-400'
           }`}>
             {change}
           </span>
         )}
       </div>
       <div className="flex items-baseline gap-1">
-        <span className="text-2xl font-bold text-white tracking-tight">{value}</span>
-        {suffix && <span className="text-xs font-medium text-dark-400">{suffix}</span>}
+        <span className="text-2xl font-extrabold text-white tracking-tight">{value}</span>
+        {suffix && <span className="text-[11px] font-medium text-dark-500">{suffix}</span>}
       </div>
-      <p className="text-xs text-dark-400 mt-1 font-medium">{label}</p>
+      <p className="text-[11px] text-dark-400 mt-1 font-medium">{label}</p>
+      {/* Mini accent bar */}
+      <div className={`mt-2.5 h-0.5 rounded-full w-8 opacity-40 ${
+        changeType === 'positive' ? 'bg-success' : changeType === 'negative' ? 'bg-danger' : 'bg-brand-500'
+      }`} />
     </div>
   );
 }
